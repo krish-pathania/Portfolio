@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krish Pathania | Cybersecurity & Digital Forensics</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#030810;
+  --bg2:#050d18;
+  --bg3:#071020;
+  --blue:#00b4ff;
+  --blue2:#0077cc;
+  --blue3:#003d6b;
+  --glow:rgba(0,180,255,0.15);
+  --glow2:rgba(0,180,255,0.06);
+  --text:#e8f4ff;
+  --muted:#5a8aaa;
+  --border:rgba(0,180,255,0.12);
+  --border2:rgba(0,180,255,0.25);
+  --mono:'Share Tech Mono',monospace;
+  --head:'Rajdhani',sans-serif;
+  --body:'Exo 2',sans-serif;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.7;
+  overflow-x:hidden;
+  cursor:crosshair;
+}
+
+/* CANVAS BG */
+#bg-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;opacity:0.55;
+}
+
+/* SCANLINES */
+body::after{
+  content:'';
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  pointer-events:none;z-index:1;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1rem 4rem;
+  background:rgba(3,8,16,0.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:var(--mono);
+  font-size:1.1rem;
+  color:var(--blue);
+  letter-spacing:0.05em;
+}
+.nav-logo span{color:var(--muted);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{
+  color:var(--muted);text-decoration:none;
+  font-family:var(--mono);font-size:0.8rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  transition:color 0.2s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;
+  height:1px;background:var(--blue);
+  transform:scaleX(0);transition:transform 0.2s;
+}
+.nav-links a:hover{color:var(--blue);}
+.nav-links a:hover::after{transform:scaleX(1);}
+
+/* WRAPPER */
+.wrap{position:relative;z-index:10;}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:8rem 4rem 4rem;
+  position:relative;
+  overflow:hidden;
+}
+.hero-grid-lines{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,180,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,180,255,0.04) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+}
+.hero-glow{
+  position:absolute;top:20%;left:50%;
+  transform:translateX(-50%);
+  width:700px;height:400px;
+  background:radial-gradient(ellipse,rgba(0,180,255,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-content{max-width:780px;position:relative;}
+
+.status-bar{
+  display:flex;align-items:center;gap:0.75rem;
+  margin-bottom:2rem;
+}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--blue);
+  box-shadow:0 0 8px var(--blue),0 0 16px var(--blue);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.status-text{
+  font-family:var(--mono);font-size:0.8rem;
+  color:var(--muted);letter-spacing:0.1em;
+}
+.status-text span{color:var(--blue);}
+
+.hero-tag{
+  font-family:var(--mono);font-size:0.75rem;
+  color:var(--blue);letter-spacing:0.15em;
+  text-transform:uppercase;
+  border:1px solid var(--border2);
+  background:rgba(0,180,255,0.05);
+  padding:0.35rem 1rem;
+  display:inline-block;
+  margin-bottom:1.5rem;
+  position:relative;
+}
+.hero-tag::before,.hero-tag::after{
+  content:'';position:absolute;
+  width:6px;height:6px;
+  border-color:var(--blue);border-style:solid;
+}
+.hero-tag::before{top:-1px;left:-1px;border-width:1px 0 0 1px;}
+.hero-tag::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;}
+
+.hero h1{
+  font-family:var(--head);
+  font-size:clamp(2.8rem,6vw,5rem);
+  font-weight:700;
+  line-height:1.05;
+  letter-spacing:0.02em;
+  margin-bottom:0.5rem;
+  text-transform:uppercase;
+}
+.hero h1 .name{
+  color:var(--blue);
+  text-shadow:0 0 30px rgba(0,180,255,0.5),0 0 60px rgba(0,180,255,0.2);
+}
+.hero h1 .role{
+  font-size:clamp(1.2rem,2.5vw,1.8rem);
+  color:var(--muted);
+  font-weight:400;
+  letter-spacing:0.15em;
+  display:block;
+  margin-top:0.5rem;
+}
+
+.hero-desc{
+  font-size:1rem;color:var(--muted);
+  max-width:500px;margin:1.5rem 0 2.5rem;
+  line-height:1.9;border-left:2px solid var(--border2);
+  padding-left:1.25rem;
+}
+
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{
+  background:transparent;
+  color:var(--blue);
+  border:1px solid var(--blue);
+  padding:0.8rem 2rem;
+  font-family:var(--mono);font-size:0.85rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  text-decoration:none;
+  position:relative;overflow:hidden;
+  transition:color 0.3s;display:inline-block;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.btn-primary::before{
+  content:'';position:absolute;inset:0;
+  background:var(--blue);
+  transform:translateX(-100%);transition:transform 0.3s;z-index:-1;
+}
+.btn-primary:hover{color:#030810;}
+.btn-primary:hover::before{transform:translateX(0);}
+
+.btn-outline{
+  background:transparent;
+  color:var(--muted);
+  border:1px solid var(--border2);
+  padding:0.8rem 2rem;
+  font-family:var(--mono);font-size:0.85rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  text-decoration:none;display:inline-block;
+  transition:color 0.2s,border-color 0.2s;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.btn-outline:hover{color:var(--blue);border-color:var(--blue);}
+
+.hero-stats{
+  display:flex;gap:3rem;
+  margin-top:4rem;padding-top:2.5rem;
+  border-top:1px solid var(--border);
+}
+.stat-num{
+  font-family:var(--mono);font-size:2rem;
+  color:var(--blue);display:block;
+  text-shadow:0 0 20px rgba(0,180,255,0.4);
+}
+.stat-label{font-size:0.8rem;color:var(--muted);letter-spacing:0.05em;}
+
+/* SECTIONS */
+section{padding:6rem 4rem;position:relative;}
+.section-label{
+  font-family:var(--mono);font-size:0.75rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--blue);margin-bottom:0.5rem;
+}
+.section-label::before{content:'// ';}
+.section-title{
+  font-family:var(--head);
+  font-size:clamp(1.8rem,3.5vw,2.8rem);
+  font-weight:700;letter-spacing:0.05em;
+  text-transform:uppercase;
+  margin-bottom:3rem;color:var(--text);
+}
+.section-title span{
+  color:var(--blue);
+  text-shadow:0 0 20px rgba(0,180,255,0.3);
+}
+
+/* DIVIDER */
+.divider{
+  height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);
+  margin:0;opacity:0.3;
+}
+
+/* ABOUT */
+#about{background:var(--bg2);}
+.about-grid{display:grid;grid-template-columns:1fr 360px;gap:4rem;align-items:start;}
+.about-text p{color:var(--muted);margin-bottom:1.2rem;line-height:1.9;}
+.about-card{
+  border:1px solid var(--border2);
+  background:var(--bg3);
+  padding:2rem;
+  position:relative;
+}
+.about-card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blue),transparent);
+}
+.about-card-title{
+  font-family:var(--mono);font-size:0.75rem;
+  color:var(--blue);letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:1.5rem;
+  padding-bottom:0.75rem;border-bottom:1px solid var(--border);
+}
+.info-row{
+  display:flex;justify-content:space-between;
+  padding:0.6rem 0;border-bottom:1px solid var(--border);
+  font-size:0.9rem;
+}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--muted);font-family:var(--mono);font-size:0.8rem;}
+.info-val{color:var(--text);}
+.info-val.blue{color:var(--blue);}
+
+/* SKILLS */
+#skills{background:var(--bg);}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;}
+.skill-card{
+  border:1px solid var(--border);
+  background:var(--bg2);
+  padding:1.5rem;
+  position:relative;
+  transition:border-color 0.3s,transform 0.2s;
+  overflow:hidden;
+}
+.skill-card::before{
+  content:'';position:absolute;
+  top:0;left:-100%;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--blue),transparent);
+  transition:left 0.5s;
+}
+.skill-card:hover{border-color:var(--border2);transform:translateY(-4px);}
+.skill-card:hover::before{left:100%;}
+.skill-icon{
+  font-size:1.5rem;margin-bottom:0.75rem;display:block;
+}
+.skill-name{
+  font-family:var(--head);font-weight:600;
+  font-size:1rem;letter-spacing:0.05em;
+  margin-bottom:0.25rem;text-transform:uppercase;
+}
+.skill-level{
+  font-family:var(--mono);font-size:0.75rem;
+  color:var(--blue);margin-bottom:0.75rem;
+  letter-spacing:0.08em;
+}
+.skill-bar{
+  height:2px;background:var(--border);
+  position:relative;overflow:hidden;
+}
+.skill-bar-fill{
+  height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));
+  position:relative;
+}
+.skill-bar-fill::after{
+  content:'';position:absolute;right:0;top:-2px;
+  width:4px;height:6px;background:var(--blue);
+  box-shadow:0 0 8px var(--blue);
+}
+
+/* PROJECTS */
+#projects{background:var(--bg2);}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;}
+.project-card{
+  border:1px solid var(--border);
+  background:var(--bg3);
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.2s;
+}
+.project-card:hover{border-color:var(--border2);transform:translateY(-6px);}
+.project-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,180,255,0.03) 0%,transparent 60%);
+  pointer-events:none;
+}
+.project-thumb{
+  height:160px;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.project-thumb::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,180,255,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,180,255,0.05) 1px,transparent 1px);
+  background-size:30px 30px;
+}
+.project-num{
+  position:absolute;top:1rem;left:1rem;
+  font-family:var(--mono);font-size:0.75rem;
+  color:var(--border2);letter-spacing:0.1em;
+}
+.project-type{
+  position:absolute;top:1rem;right:1rem;
+  font-family:var(--mono);font-size:0.7rem;
+  color:var(--blue);letter-spacing:0.1em;
+  border:1px solid var(--border2);
+  background:rgba(0,180,255,0.05);
+  padding:0.2rem 0.6rem;
+}
+.project-body{padding:1.5rem;}
+.project-name{
+  font-family:var(--head);font-weight:700;
+  font-size:1.1rem;letter-spacing:0.05em;
+  text-transform:uppercase;margin-bottom:0.75rem;
+}
+.project-desc{
+  font-size:0.9rem;color:var(--muted);
+  margin-bottom:1.25rem;line-height:1.8;
+}
+.project-tags{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.tag{
+  font-family:var(--mono);font-size:0.7rem;
+  color:var(--muted);border:1px solid var(--border);
+  padding:0.2rem 0.6rem;letter-spacing:0.05em;
+}
+.project-links{display:flex;gap:1rem;}
+.project-links a{
+  font-family:var(--mono);font-size:0.8rem;
+  color:var(--blue);text-decoration:none;
+  letter-spacing:0.08em;
+  transition:text-shadow 0.2s;
+}
+.project-links a:hover{text-shadow:0 0 10px var(--blue);}
+
+/* EDUCATION */
+#education{background:var(--bg);}
+.edu-timeline{position:relative;padding-left:2rem;}
+.edu-timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:1px;background:linear-gradient(180deg,var(--blue),transparent);
+}
+.edu-item{
+  position:relative;margin-bottom:2.5rem;
+  padding:1.5rem 1.5rem 1.5rem 2rem;
+  border:1px solid var(--border);
+  background:var(--bg2);
+  transition:border-color 0.3s;
+}
+.edu-item:hover{border-color:var(--border2);}
+.edu-item::before{
+  content:'';position:absolute;left:-2.5rem;top:1.75rem;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--blue);
+  box-shadow:0 0 10px var(--blue);
+}
+.edu-year{
+  font-family:var(--mono);font-size:0.75rem;
+  color:var(--blue);letter-spacing:0.1em;
+  margin-bottom:0.5rem;
+}
+.edu-degree{
+  font-family:var(--head);font-weight:600;
+  font-size:1.05rem;letter-spacing:0.03em;
+  text-transform:uppercase;margin-bottom:0.3rem;
+}
+.edu-school{color:var(--muted);font-size:0.9rem;}
+.edu-grade{
+  font-family:var(--mono);font-size:0.8rem;
+  color:var(--blue);margin-top:0.5rem;
+}
+
+/* CERTIFICATIONS */
+#certs{background:var(--bg2);}
+.certs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;}
+.cert-card{
+  border:1px solid var(--border);
+  background:var(--bg3);padding:1.5rem;
+  transition:border-color 0.3s,transform 0.2s;
+  position:relative;
+}
+.cert-card:hover{border-color:var(--border2);transform:translateY(-3px);}
+.cert-icon{font-size:1.5rem;margin-bottom:0.75rem;}
+.cert-name{
+  font-family:var(--head);font-weight:600;
+  font-size:0.95rem;letter-spacing:0.04em;
+  text-transform:uppercase;margin-bottom:0.25rem;
+}
+.cert-issuer{font-size:0.85rem;color:var(--muted);}
+.cert-badge{
+  position:absolute;top:1rem;right:1rem;
+  font-family:var(--mono);font-size:0.65rem;
+  color:var(--blue);border:1px solid var(--border2);
+  padding:0.15rem 0.5rem;letter-spacing:0.08em;
+}
+
+/* CONTACT */
+#contact{background:var(--bg);text-align:center;}
+.contact-inner{max-width:600px;margin:0 auto;}
+.contact-inner p{color:var(--muted);margin-bottom:2.5rem;line-height:1.9;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem;}
+.contact-card{
+  border:1px solid var(--border);
+  background:var(--bg2);padding:1.25rem;
+  text-decoration:none;
+  transition:border-color 0.3s,transform 0.2s;
+  display:block;
+}
+.contact-card:hover{border-color:var(--border2);transform:translateY(-3px);}
+.contact-card-icon{font-size:1.25rem;margin-bottom:0.5rem;}
+.contact-card-label{
+  font-family:var(--mono);font-size:0.7rem;
+  color:var(--muted);letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:0.25rem;
+}
+.contact-card-val{font-size:0.9rem;color:var(--blue);}
+
+/* FOOTER */
+footer{
+  text-align:center;padding:2rem 4rem;
+  border-top:1px solid var(--border);
+  font-family:var(--mono);font-size:0.8rem;
+  color:var(--muted);letter-spacing:0.05em;
+}
+footer span{color:var(--blue);}
+
+/* ANIMATIONS */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes typeIn{
+  from{width:0;}to{width:100%;}
+}
+.hero-content>*{
+  opacity:0;animation:fadeInUp 0.7s ease forwards;
+}
+.status-bar{animation-delay:0.05s;}
+.hero-tag{animation-delay:0.2s;}
+.hero h1{animation-delay:0.35s;}
+.hero-desc{animation-delay:0.5s;}
+.hero-btns{animation-delay:0.65s;}
+.hero-stats{animation-delay:0.8s;}
+
+/* LIGHTNING BOLT DECORATION */
+.lightning{
+  position:absolute;right:6%;top:25%;
+  opacity:0.06;font-size:18rem;
+  color:var(--blue);
+  pointer-events:none;
+  animation:flicker 4s infinite;
+  line-height:1;
+}
+@keyframes flicker{
+  0%,95%,100%{opacity:0.06;}
+  96%{opacity:0.12;}
+  97%{opacity:0.04;}
+  98%{opacity:0.1;}
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{gap:1.2rem;}
+  section,.hero{padding:4rem 1.5rem;}
+  .about-grid{grid-template-columns:1fr;}
+  .hero-stats{gap:2rem;}
+  .contact-grid{grid-template-columns:1fr;}
+  .lightning{display:none;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="wrap">
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid-lines"></div>
+  <div class="hero-glow"></div>
+  <div class="lightning">⚡</div>
+  <div class="hero-content">
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">STATUS: <span>AVAILABLE FOR INTERNSHIP</span></span>
+    </div>
+    <span class="hero-tag">Cybersecurity · Digital Forensics</span>
+    <h1>
+      <span class="name">Krish Pathania</span>
+      <span class="role">Digital Forensics Analyst</span>
+    </h1>
+    <p class="hero-desc">
+      Detail-oriented cybersecurity enthusiast with foundational knowledge in digital forensics, evidence handling, and
+disk analysis. Completed a cybersecurity internship. Familiar with forensic tools, disk imaging, Anti forensics
+techniques and investigation methodologies. Eager to contribute to a digital forensics team while gaining practical
+investigative experience.
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="#contact" class="btn-outline">Contact Me</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num">1</span>
+        <span class="stat-label">National CTF Organized</span>
+      </div>
+      <div>
+        <span class="stat-num">8.74</span>
+        <span class="stat-label">CGPA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">Profile</p>
+  <h2 class="section-title">About <span>Me</span></h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        I'm Krish Pathania, a B.Tech Cybersecurity student at GNA University, Phagwara with a CGPA of 8.74. I specialize in Digital Forensics — from disk imaging and file carving to evidence preservation and anti-forensics techniques.
+      </p>
+      <p>
+        I've completed a Cybersecurity Internship at Cyber Shakti Foundation where I performed OSINT reconnaissance, worked with Nmap and Wireshark, and built foundational skills in digital forensics investigation. I also work with tools like FTK Imager, Autopsy, and EaseUS for forensic acquisition and analysis.
+      </p>
+      <p>
+        As the Lead Organizer of <strong style="color:#00b4ff;">UNI6CTF 1.0</strong> — a national-level Capture The Flag competition sponsored by ThunderCipher — I successfully managed an event with <strong style="color:#00b4ff;">750+ participants</strong> across India, handling challenge design, coordination, and execution from scratch.
+      </p>
+      <p>
+        Beyond tools, I actively participate in CTF challenges to sharpen my real-world problem-solving. I'm now seeking my next internship where I can contribute to a digital forensics or cybersecurity team and grow as an investigator.
+      </p>
+      <br>
+      <a href="krish_resume.pdf" class="btn-primary" download>
+      Download Resume ↓
+      </a>
+    </div>
+    <div class="about-card">
+      <div class="about-card-title">// sys.info</div>
+      <div class="info-row">
+        <span class="info-key">name</span>
+        <span class="info-val">Krish Pathania</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">university</span>
+        <span class="info-val">GNA University</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">degree</span>
+        <span class="info-val">B.Tech Cybersecurity</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">cgpa</span>
+        <span class="info-val blue">8.74 / 10</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">focus</span>
+        <span class="info-val blue">Digital Forensics</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">intern</span>
+        <span class="info-val blue">Cyber Shakti Foundation</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">status</span>
+        <span class="info-val blue">Open to Intern</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <h2 class="section-title">Skills & <span>Tools</span></h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <span class="skill-icon">🔍</span>
+      <div class="skill-name">Autopsy / FTK Imager</div>
+      <div class="skill-level">// Forensic Tools</div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:60%"></div></div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">📡</span>
+      <div class="skill-name">Wireshark</div>
+      <div class="skill-level">// Network Analysis</div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:65%"></div></div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🔭</span>
+      <div class="skill-name">Nmap</div>
+      <div class="skill-level">// Reconnaissance</div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:65%"></div></div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🕵️</span>
+      <div class="skill-name">OSINT</div>
+      <div class="skill-level">// Intelligence Gathering</div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:70%"></div></div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🖼️</span>
+      <div class="skill-name">Steganography</div>
+      <div class="skill-level">// Detection & Analysis</div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:62%"></div></div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">💾</span>
+      <div class="skill-name">Disk Imaging & File Carving</div>
+      <div class="skill-level">// Evidence Acquisition</div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:58%"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <h2 class="section-title">My <span>Projects</span></h2>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-thumb">
+        🔑
+        <span class="project-num">[01]</span>
+        <span class="project-type">Web · Security</span>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Strong Password Generator</div>
+        <p class="project-desc">
+          A web application that generates cryptographically strong passwords with custom rules — length, symbols, numbers, uppercase. Includes strength meter feature
+        </p>
+        <div class="project-tags">
+          <span class="tag">HTML</span>
+          <span class="tag">CSS</span>
+          <span class="tag">JavaScript</span>
+        </div>
+        <div class="project-links">
+          <a href="https://krish-pathania.github.io/Pswd-Tool/">[Live Demo] →</a>
+          <a href="https://github.com/krish-pathania/Pswd-Tool">[GitHub] →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-thumb">
+        🔍
+        <span class="project-num">[02]</span>
+        <span class="project-type">Coming Soon</span>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Your Next Project</div>
+        <p class="project-desc">
+          Currently working on my next cybersecurity project. Stay tuned — network scanner, forensics tool, or CTF writeup. Building and learning every day.
+        </p>
+        <div class="project-tags">
+          <span class="tag">In Progress</span>
+          <span class="tag">Kali Linux</span>
+          <span class="tag">Python</span>
+        </div>
+        <div class="project-links">
+          <a href="#">[GitHub] →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience" style="background:var(--bg2);">
+  <p class="section-label">Track Record</p>
+  <h2 class="section-title">Experience & <span>Achievements</span></h2>
+  <div class="edu-timeline">
+
+    <div class="edu-item" style="border-color:rgba(0,180,255,0.35);position:relative;overflow:hidden;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00b4ff,transparent);"></div>
+      <div class="edu-year">April 4, 2025</div>
+      <div class="edu-degree" style="color:#00b4ff;">Co-Founder & Organizer — UNI6CTF 1.0</div>
+      <div class="edu-school">Sponsors: Cyber Leelawat &nbsp;·&nbsp; Cyber Hunter Warrior &nbsp;·&nbsp; ThunderCipher &nbsp;·&nbsp; SmartED</div>
+      <div style="margin-top:0.75rem;color:#5a8aaa;font-size:0.9rem;line-height:1.8;">
+        • Co-founded and organized UNI6CTF 1.0 — a national-level Jeopardy-style CTF competition<br>
+        • Successfully managed <span style="color:#00b4ff;font-weight:600;">750+ registered participants</span> from across India<br>
+        • Challenge categories: Cryptography, Forensics, Reverse Engineering & Web Security<br>
+        • Secured 4 official sponsors — Cyber Leelawat, Cyber Hunter Warrior, ThunderCipher & SmartED<br>
+        • 1st Prize: Free Internship from SmartED &nbsp;·&nbsp; 2nd Prize: VAPT Voucher worth ₹4,999 from ThunderCipher<br>
+        • Event ran 6 hours (09:00–15:00) on April 4, 2025 — Successfully Conducted ✅
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap;">
+        <span style="background:rgba(0,180,255,0.08);border:1px solid rgba(0,180,255,0.25);color:#00b4ff;font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:0.25rem 0.75rem;letter-spacing:0.08em;">750+ PARTICIPANTS</span>
+        <span style="background:rgba(0,180,255,0.08);border:1px solid rgba(0,180,255,0.25);color:#00b4ff;font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:0.25rem 0.75rem;letter-spacing:0.08em;">NATIONAL LEVEL</span>
+        <span style="background:rgba(0,180,255,0.08);border:1px solid rgba(0,180,255,0.25);color:#00b4ff;font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:0.25rem 0.75rem;letter-spacing:0.08em;">CO-FOUNDER</span>
+        <span style="background:rgba(0,180,255,0.08);border:1px solid rgba(0,180,255,0.25);color:#00b4ff;font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:0.25rem 0.75rem;letter-spacing:0.08em;">4 SPONSORS</span>
+        <span style="background:rgba(0,180,255,0.08);border:1px solid rgba(0,180,255,0.25);color:#00b4ff;font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:0.25rem 0.75rem;letter-spacing:0.08em;">SUCCESSFULLY CONDUCTED</span>
+      </div>
+    </div>
+
+    <div class="edu-item">
+      <div class="edu-year">Aug – Sep 2025</div>
+      <div class="edu-degree">Cybersecurity Intern</div>
+      <div class="edu-school">Cyber Shakti Foundation &nbsp;·&nbsp; Remote</div>
+      <div style="margin-top:0.75rem;color:#5a8aaa;font-size:0.9rem;line-height:1.8;">
+        • Performed reconnaissance and OSINT techniques for information gathering<br>
+        • Developed working knowledge of Nmap and Wireshark for network analysis<br>
+        • Learned fundamentals of digital forensics investigation and evidence handling
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EDUCATION -->
+<section id="education">
+  <p class="section-label">Academic</p>
+  <h2 class="section-title">Education <span>Timeline</span></h2>
+  <div class="edu-timeline">
+    <div class="edu-item">
+      <div class="edu-year">2024 — 2028</div>
+      <div class="edu-degree">B.Tech — Cybersecurity</div>
+      <div class="edu-school">GNA University, Phagwara</div>
+      <div class="edu-grade">CGPA: 8.74 / 10 &nbsp;·&nbsp; Currently Pursuing</div>
+    </div>
+    <div class="edu-item">
+      <div class="edu-year">2024</div>
+      <div class="edu-degree">Class 12th — Non-Medical (ICSE)</div>
+      <div class="edu-school">St. Augustine School, Mukerian</div>
+      <div class="edu-grade">Percentage: 84%</div>
+    </div>
+    <div class="edu-item">
+      <div class="edu-year">2022</div>
+      <div class="edu-degree">Class 10th (ICSE)</div>
+      <div class="edu-school">St. Augustine School, Mukerian</div>
+      <div class="edu-grade">Percentage: 77%</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTS -->
+<section id="certs">
+  <p class="section-label">Credentials</p>
+  <h2 class="section-title">Certifications & <span>Courses</span></h2>
+  <div class="certs-grid">
+    <div class="cert-card">
+      <div class="cert-icon">🔒</div>
+      <div class="cert-name">ISO/IEC 27001 Information Security Associate</div>
+      <div class="cert-issuer">SkillFront</div>
+      <span class="cert-badge">CERT</span>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🎩</div>
+      <div class="cert-name">Red Hat System Administration I (RH124 - RHA) Ver. 8.2</div>
+      <div class="cert-issuer">Red Hat &nbsp;·&nbsp; Sep 2025</div>
+      <span class="cert-badge">CERT</span>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🌐</div>
+      <div class="cert-name">Introduction to Cybersecurity</div>
+      <div class="cert-issuer">Cisco &nbsp;·&nbsp; Jul 2025</div>
+      <span class="cert-badge">CERT</span>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">☁️</div>
+      <div class="cert-name">AWS Academy Graduate — Data Center Technician</div>
+      <div class="cert-issuer">Amazon Web Services (AWS) &nbsp;·&nbsp; Credly Verified</div>
+      <span class="cert-badge">CERT</span>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">💻</div>
+      <div class="cert-name">Final Exam: C Programming Proficiency</div>
+      <div class="cert-issuer">Infosys &nbsp;·&nbsp; Oct 2024</div>
+      <span class="cert-badge">CERT</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <p class="section-label">Handshake</p>
+    <h2 class="section-title">Get In <span>Touch</span></h2>
+    <p>Looking for a dedicated cybersecurity intern? I'm ready to contribute, learn, and grow. Let's connect and talk security.</p>
+    <div class="contact-grid">
+      <a href="mailto:Pathaniakrish9@gmail.com" class="contact-card">
+        <div class="contact-card-icon">✉️</div>
+        <div class="contact-card-label">Email</div>
+        <div class="contact-card-val">Pathaniakrish9@gmail.com</div>
+      </a>
+      <a href="https://www.linkedin.com/in/krish-pathania-073782322" target="_blank" class="contact-card">
+        <div class="contact-card-icon">💼</div>
+        <div class="contact-card-label">LinkedIn</div>
+        <div class="contact-card-val">krish-pathania-073782322</div>
+      </a>
+      <a href="https://github.com/krish-pathania" target="_blank" class="contact-card">
+        <div class="contact-card-icon">🐙</div>
+        <div class="contact-card-label">GitHub</div>
+        <div class="contact-card-val">github.com/krish-pathania</div>
+      </a>
+      <a href="tel:+918968840686" class="contact-card">
+        <div class="contact-card-icon">📞</div>
+        <div class="contact-card-label">Phone</div>
+        <div class="contact-card-val">+91-8968840686</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+  <p>Designed & Built by <span>Krish Pathania</span> &nbsp;·&nbsp; 2025 &nbsp;·&nbsp; Hoshiarpur, Punjab &nbsp;·&nbsp; <span>Stay Secure.</span></p>
+</footer>
+
+<!-- ANIMATED BACKGROUND: particle network -->
+<script>
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+
+function resize(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener('resize',resize);
+
+class Particle{
+  constructor(){this.reset();}
+  reset(){
+    this.x=Math.random()*W;
+    this.y=Math.random()*H;
+    this.vx=(Math.random()-0.5)*0.3;
+    this.vy=(Math.random()-0.5)*0.3;
+    this.r=Math.random()*1.5+0.5;
+    this.alpha=Math.random()*0.5+0.2;
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,180,255,${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for(let i=0;i<80;i++)particles.push(new Particle());
+
+function connect(){
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(0,180,255,${0.08*(1-dist/120)})`;
+        ctx.lineWidth=0.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw();});
+  connect();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Lightning flash effect on load
+setTimeout(()=>{
+  const flash=document.createElement('div');
+  flash.style.cssText='position:fixed;inset:0;background:rgba(0,180,255,0.03);z-index:999;pointer-events:none;animation:fadeOut 0.5s forwards;';
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes fadeOut{to{opacity:0}}</style>');
+  document.body.appendChild(flash);
+  setTimeout(()=>flash.remove(),500);
+},300);
+</script>
+</body>
+</html>
